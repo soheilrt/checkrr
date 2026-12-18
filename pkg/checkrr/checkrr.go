@@ -13,10 +13,12 @@ import (
 
 const (
 	statusDownloading = "downloading"
+	errorMessageMetadata = "qBittorrent is downloading metadata"
 
 	reasonStatusNotDownloading = "Download status is not downloading"
 	reasonMissingAdded         = "Added timestamp is missing"
 	reasonNotEnoughTime        = "Download started recently, threshold: %s, actual: %s"
+	reasonMetadataTimeout      = "Fetching metadata timed out, threshold: %s, actual: %s"
 	reasonDownloadTimeout      = "Download timed out, threshold: %s, actual: %s"
 	reasonSlowDownloadSpeed    = "Average speed is below %v/s: %v"
 	reasonAllGood              = "Average speed is %v/s"
@@ -79,7 +81,7 @@ func (c *CheckRR) Check() error {
 }
 
 func (c *CheckRR) IsDownloadStuck(download client.Download) (bool, string, error) {
-	if download.Status != statusDownloading {
+	if download.Status != statusDownloading && download.ErrorMessage != errorMessageMetadata {
 		return false, reasonStatusNotDownloading, nil
 	}
 	if download.Added == "" {
@@ -94,6 +96,17 @@ func (c *CheckRR) IsDownloadStuck(download client.Download) (bool, string, error
 	if c.conditions.WaitingThreshold > 0 && time.Since(addedTime) < c.conditions.WaitingThreshold {
 		return false, fmt.Sprintf(
 				reasonNotEnoughTime,
+				c.conditions.WaitingThreshold,
+				time.Since(addedTime),
+			),
+			nil
+	}
+
+	if download.ErrorMessage == errorMessageMetadata {
+		// we have waited at least the waiting threshold
+		// it should be done fetching metadata by now unless it's stuck
+		return true, fmt.Sprintf(
+				reasonMetadataTimeout,
 				c.conditions.WaitingThreshold,
 				time.Since(addedTime),
 			),

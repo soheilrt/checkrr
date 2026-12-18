@@ -10,12 +10,13 @@ type Response struct {
 }
 
 type Download struct {
-	Size     int64  `json:"size"`
-	Title    string `json:"title"`
-	SizeLeft int64  `json:"sizeleft"`
-	Added    string `json:"added"`
-	Status   string `json:"status"`
-	ID       int    `json:"id"`
+	Size         int64  `json:"size"`
+	Title        string `json:"title"`
+	SizeLeft     int64  `json:"sizeleft"`
+	Added        string `json:"added"`
+	Status       string `json:"status"`
+	ID           int    `json:"id"`
+	ErrorMessage string `json:"errorMessage"`
 	//MovieID                 int      `json:"movieId"`
 	//TimeLeft                string   `json:"timeleft"`
 	//EstimatedCompletionTime string   `json:"estimatedCompletionTime"`
