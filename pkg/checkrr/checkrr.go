@@ -82,7 +82,9 @@ func (c *CheckRR) Check() error {
 }
 
 func (c *CheckRR) IsDownloadStuck(download client.Download) (bool, string, error) {
-	if download.Status != statusDownloading && download.Status != statusWarning && download.ErrorMessage != errorMessageMetadata {
+	if download.Status != statusDownloading &&
+		(download.Status != statusWarning || download.SizeLeft == 0) &&
+		download.ErrorMessage != errorMessageMetadata {
 		return false, reasonStatusNotDownloading, nil
 	}
 	if download.Added == "" {
